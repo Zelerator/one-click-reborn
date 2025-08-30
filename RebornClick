@@ -1,0 +1,467 @@
+-- Services
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+local HttpService = game:GetService("HttpService")
+local TeleportService = game:GetService("TeleportService")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+-------------------------------------------------------
+-- 1. Auto Sell Muscle
+-------------------------------------------------------
+task.spawn(function()
+    while true do 
+        local args = {
+            [1] = {
+                [1] = "SellMuscle"
+            }
+        }
+        ReplicatedStorage:WaitForChild("RemoteEvent"):FireServer(unpack(args))
+        task.wait(3)
+    end
+end)
+
+-------------------------------------------------------
+-- 2. Auto Gain Muscle
+-------------------------------------------------------
+task.spawn(function()
+    while true do 
+        local args = {
+            [1] = {
+                [1] = "GainMuscle"
+            }
+        }
+        ReplicatedStorage:WaitForChild("RemoteEvent"):FireServer(unpack(args))
+        task.wait(0.45)
+    end
+end)
+
+-------------------------------------------------------
+-- 3. Anti AFK
+-------------------------------------------------------
+local GC = getconnections or get_signal_cons
+if GC then
+    for i,v in pairs(GC(LocalPlayer.Idled)) do
+        if v["Disable"] then
+            v["Disable"](v)
+        elseif v["Disconnect"] then
+            v["Disconnect"](v)
+        end
+    end
+else
+    LocalPlayer.Idled:Connect(function()
+        local VirtualUser = game:GetService("VirtualUser")
+        VirtualUser:CaptureController()
+        VirtualUser:ClickButton2(Vector2.new())
+    end)
+end
+
+LocalPlayer.Idled:Connect(function()
+    local VirtualUser = game:GetService("VirtualUser")
+    VirtualUser:Button2Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+    task.wait(1)
+    VirtualUser:Button2Up(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+end)
+
+-------------------------------------------------------
+-- 4. Auto Reborn
+-------------------------------------------------------
+task.spawn(function()
+    while true do
+        local args = {
+            [1] = {
+                [1] = "Reborn_Request"
+            }
+        }
+        ReplicatedStorage:WaitForChild("RemoteEvent"):FireServer(unpack(args))
+        task.wait(5)
+    end
+end)
+
+-------------------------------------------------------
+-- 5. Auto Buy Alter
+-------------------------------------------------------
+getgenv().BuyAlter = true
+task.spawn(function()
+    while getgenv().BuyAlter do
+        for i = 1, 30 do
+            if not getgenv().BuyAlter then break end
+            local args = {
+                [1] = {
+                    [1] = "BuyItem",
+                    [2] = "Rebirth_Item",
+                    [3] = "Rebirth1",
+                    [4] = i
+                }
+            }
+            ReplicatedStorage:WaitForChild("RemoteEvent"):FireServer(unpack(args))
+            task.wait(0.1)
+        end
+        task.wait(5)
+    end
+end)
+
+-------------------------------------------------------
+-- 6. Barrier Removal
+-------------------------------------------------------
+task.spawn(function()
+    while true do 
+        local barrier = game.Workspace.Raiden_Zel:FindFirstChild("BarrierForceFieldSafeZone") 
+        if barrier then 
+            barrier:Destroy() 
+        end 
+        task.wait(5) -- wait 5 seconds before checking again 
+    end
+end)
+
+-------------------------------------------------------
+-- 7. Auto Buy Weight
+-------------------------------------------------------
+getgenv().BuyWeight = true
+task.spawn(function()
+    -- Get the player's backpack and character
+    local player = game.Players.LocalPlayer
+    local backpack = player:FindFirstChild("Backpack") or {}
+    local character = player.Character or player.CharacterAdded:Wait()
+    
+    -- Define the weight progression
+    local weightOrder = {
+        "Pencil", "Stick", "Mouse", "Water", "Soccer Ball", "Bottle", "Textbook", "Bucket", "Wood", "Guitar", 
+        "Unavailable", "Chair", "Cart", "TV", "Bicycle", "Desk", "Bed", "Log", "Canoe", "Tyre", "Refrigerator", 
+        "Drum", "Hydrant", "Piano", "Motorcycle", "Safe", "Flag", "ATM", "RX-7", "EVO", "G-Class", "Van", "Tree", 
+        "Container", "Sailboat", "Bus", "Truck", "Windmill", "Jet", "Tank", "Transport Helicopter", "Battleship", 
+        "Spaceship", "Speaker", "Anchor", "Old House", "Building", "Toxic Tank", "Rocket", "Castle", "Torpedo", 
+        "Signal Tower", "Stone Altar", "UFO", "Ancient Place", "Pyramid", "Canyon Mt.", "Mountain", "Volcano", 
+        "Mt. Fuji", "Meteorite", "Moon", "Mercury", "Mars", "Saturn", "Jupiter", "Super Saturn", "Sedna Bar", "Sun", 
+        "Mini Galaxy", "Earth Bar", "Black Hole", "Four Dimensions", "Sun Bar", "Holy Star", "Meteoroids Ring", 
+        "Meteor Bar", "Water Sphere", "Super Meteorite", "Cross Stars", "Fiery Star", "Super Venus", "Atomic Suns", 
+        "Lightning Cube", "Atmosphere", "Five Dimensions", "Space Stone", "Universe", "Mind Stone", "Reality Stone", 
+        "Soul Stone", "Time Stone", "Power Stone", "Cosmo Bar", "Galaxy Bar", "Universe Bar", "Sharkupiter", 
+        "Giftune", "Aurora Way", "Eternity", "Cashensione", "Past", "Future", "Infection", "Mutation", 
+        "Godly 1st Class", "Godly 2nd Class", "Godly 3rd Class", "Godly 4th Class", "Godly 5th Class", 
+        "Godly 6th Class", "Godly 7th Class", "Godly 8th Class", "Godly 9th Class", "1ST SUPER CLASS", 
+        "2ND SUPER CLASS", "3RD SUPER CLASS", "4TH SUPER CLASS", "5TH SUPER CLASS", "6TH SUPER CLASS", 
+        "7TH SUPER CLASS", "8TH SUPER CLASS", "9TH SUPER CLASS", "10TH SUPER CLASS", "11TH SUPER CLASS", 
+        "1ST ULTIMATE CLASS", "2ND ULTIMATE CLASS", "3RD ULTIMATE CLASS", "4TH ULTIMATE CLASS", "5TH ULTIMATE CLASS", 
+        "6TH ULTIMATE CLASS", "7TH ULTIMATE CLASS", "8TH ULTIMATE CLASS", "9TH ULTIMATE CLASS", "1ST SUPREME CLASS", 
+        "2ND SUPREME CLASS", "3RD SUPREME CLASS", "4TH SUPREME CLASS", "5TH SUPREME CLASS", "6TH SUPREME CLASS", 
+        "7TH SUPREME CLASS", "8TH SUPREME CLASS", "9TH SUPREME CLASS", "ULTIMATE SUPREME CLASS"
+    }
+    
+    -- Function to check if player has a weight
+    local function hasWeight(weightName)
+        if backpack:FindFirstChild(weightName) then
+            return true
+        end
+        if character and character:FindFirstChild(weightName) then
+            return true
+        end
+        return false
+    end
+    
+    while getgenv().BuyWeight do
+        -- Find highest weight
+        local highestWeightIndex = 0
+        for i, weightName in ipairs(weightOrder) do
+            if hasWeight(weightName) then
+                highestWeightIndex = i
+            end
+        end
+        
+        -- Next weight to buy
+        local nextWeightIndex = highestWeightIndex + 1
+        while weightOrder[nextWeightIndex] == "Unavailable" do
+            nextWeightIndex = nextWeightIndex + 1
+        end
+        
+        if nextWeightIndex > #weightOrder then
+            print("Player has all weights!")
+            getgenv().BuyWeight = false
+            break
+        end
+        
+        print("Attempting to buy weight: "..weightOrder[nextWeightIndex])
+        local args = {
+            [1] = {"BuyItem", "Income_Item", "Weight", nextWeightIndex}
+        }
+        game:GetService("ReplicatedStorage"):WaitForChild("RemoteEvent"):FireServer(unpack(args))
+        task.wait(1)
+    end
+end)
+
+-------------------------------------------------------
+-- 8. Cash Monitoring
+-------------------------------------------------------
+task.spawn(function()
+    local player = Players.LocalPlayer
+    local character = player.Character or player.CharacterAdded:Wait()
+    local humanoidRootPart = character:WaitForChild("HumanoidRootPart")
+    
+    -- Target CFrame
+    local targetCFrame = CFrame.new(
+        -655.437866, -53.8859596, 1783.86987, 
+        0.258994401, 2.53681751e-08, -0.965878844, 
+        -1.67238312e-08, 1, 2.17799556e-08, 
+        0.965878844, 1.05123084e-08, 0.258994401
+    )
+    
+    -- Function to get cash text
+    local function getCash()
+        local gui = player:FindFirstChild("PlayerGui")
+        if gui and gui:FindFirstChild("Main_Gui") and gui.Main_Gui:FindFirstChild("DataMenu_Frame") then
+            local status = gui.Main_Gui.DataMenu_Frame.Cash:FindFirstChild("Status")
+            if status and status:IsA("TextLabel") then
+                return status.Text
+            end
+        end
+        return nil
+    end
+    
+    -- Function to tween player
+    local function tweenToCFrame(cf)
+        local tweenInfo = TweenInfo.new(0.5, Enum.EasingStyle.Linear) -- 0.5 seconds
+        local tween = TweenService:Create(humanoidRootPart, tweenInfo, {CFrame = cf})
+        tween:Play()
+    end
+    
+    -- Monitor coins every 2 minutes
+    local lastCash = getCash()
+    while true do
+        task.wait(120) -- 2 minutes
+        local newCash = getCash()
+        if newCash and lastCash and newCash == lastCash then
+            tweenToCFrame(targetCFrame)
+        end
+        lastCash = newCash
+    end
+end)
+
+-------------------------------------------------------
+-- 9. FPS Display
+-------------------------------------------------------
+task.spawn(function()
+    repeat wait() until game:IsLoaded()
+    wait(2)
+    
+    -- Create GUI Elements
+    local ScreenGui = Instance.new("ScreenGui")
+    local Fps = Instance.new("TextLabel")
+    local Ping = Instance.new("TextLabel")
+    
+    -- FPS at the Upper Right (Lowered)
+    Fps.Name = "Fps"
+    Fps.BackgroundTransparency = 1.0
+    Fps.Position = UDim2.new(1, -130, 0, 30) -- Moved down from 5 to 30
+    Fps.Size = UDim2.new(0, 125, 0, 25)
+    Fps.Font = Enum.Font.SourceSans
+    Fps.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Fps.TextScaled = true
+    Fps.Text = ""
+    
+    -- Ping at the Upper Left (Lowered)
+    Ping.Name = "Ping"
+    Ping.BackgroundTransparency = 1.0
+    Ping.Position = UDim2.new(0, 5, 0, 30) -- Moved down from 5 to 30
+    Ping.Size = UDim2.new(0, 125, 0, 25)
+    Ping.Font = Enum.Font.SourceSans
+    Ping.TextColor3 = Color3.fromRGB(253, 253, 253)
+    Ping.TextScaled = true
+    Ping.Text = ""
+    
+    -- Parent AFTER setting properties to avoid "Label"
+    Fps.Parent = ScreenGui
+    Ping.Parent = ScreenGui
+    ScreenGui.Parent = game.CoreGui
+    
+    -- FPS & Ping Display (always on)
+    while true do
+        local fpsValue = math.round(1 / RunService.RenderStepped:Wait())
+        local pingValue = math.round(game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue())
+        Fps.Text = "FPS: " .. fpsValue
+        Ping.Text = "Ping: " .. pingValue
+        task.wait(0.5)
+    end
+end)
+
+-------------------------------------------------------
+-- 10. Auto Enable Selling
+-------------------------------------------------------
+task.spawn(function()
+    while true do
+        local args = {
+            [1] = {
+                [1] = "ChangeSetting",
+                [2] = "SellEnabled",
+                [3] = true
+            }
+        }
+        ReplicatedStorage:WaitForChild("RemoteEvent"):FireServer(unpack(args))
+        task.wait(10)
+    end
+end)
+
+-------------------------------------------------------
+-- 11. Webhook Logger for Kicks/Disconnect
+-------------------------------------------------------
+local WEBHOOK_URL = "https://discord.com/api/webhooks/1405362207436439693/41In6_KVeWWgIkSu02Qm3VOUreFqC8WSMWsbN3w254SdJCJlJFqacBxwr1W5eFZDQNTp"
+
+local function sendWebhook(reason)
+    local http = (syn and syn.request) or http_request or request or (fluxus and fluxus.request)
+    if not http then
+        warn("Executor does not support HTTP requests.")
+        return
+    end
+
+    local data = {
+        ["username"] = "Kick Logger",
+        ["avatar_url"] = "https://cdn-icons-png.flaticon.com/512/1828/1828843.png",
+        ["embeds"] = {{
+            ["title"] = ":no_entry: Player Kicked/Disconnected",
+            ["color"] = 16711680,
+            ["fields"] = {
+                {["name"] = "Username", ["value"] = LocalPlayer.Name, ["inline"] = false},
+                {["name"] = "Reason", ["value"] = reason or "Unknown", ["inline"] = false}
+            }
+        }}
+    }
+
+    http({
+        Url = WEBHOOK_URL,
+        Method = "POST",
+        Headers = {["Content-Type"] = "application/json"},
+        Body = HttpService:JSONEncode(data)
+    })
+end
+
+game:GetService("CoreGui").RobloxPromptGui.promptOverlay.ChildAdded:Connect(function(child)
+    if child.Name == "ErrorPrompt" then
+        task.wait(0.5)
+        local labels = child:GetDescendants()
+        local fullReason
+        for _, obj in ipairs(labels) do
+            if obj:IsA("TextLabel") and (string.find(obj.Text, "Error Code") or string.find(obj.Text, "Disconnected from game")) then
+                fullReason = obj.Text
+                break
+            end
+        end
+        sendWebhook(fullReason or "Unknown")
+    end
+end)
+
+-------------------------------------------------------
+-- 12. Auto Rejoin on Disconnect
+-------------------------------------------------------
+local function tryRejoin()
+    while true do
+        pcall(function()
+            TeleportService:Teleport(game.PlaceId, LocalPlayer)
+        end)
+        task.wait(3)
+    end
+end
+
+game:GetService("CoreGui").RobloxPromptGui.promptOverlay.ChildAdded:Connect(function(child)
+    if child.Name == "ErrorPrompt" then
+        task.wait(2)
+        tryRejoin()
+    end
+end)
+
+-------------------------------------------------------
+-- 13. Auto Tween to CFrame every 6 minutes
+-------------------------------------------------------
+task.spawn(function()
+    local character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+    local humanoidRootPart = character:WaitForChild("HumanoidRootPart")
+
+    local targetPosition = Vector3.new(-634.5390625, -53.9104830932617, 1859.409912109371)
+    local tweenInfo = TweenInfo.new(2, Enum.EasingStyle.Linear, Enum.EasingDirection.Out)
+
+    local function tweenToPosition()
+        local goal = { CFrame = CFrame.new(targetPosition) }
+        local tween = TweenService:Create(humanoidRootPart, tweenInfo, goal)
+        tween:Play()
+    end
+
+    while true do
+        tweenToPosition()
+        task.wait(360) -- 6 minutes
+    end
+end)
+
+-------------------------------------------------------
+-- 14. Webhook Stat Logger (every 10 minutes)
+-------------------------------------------------------
+local webhookURL = "https://discord.com/api/webhooks/1402861903356760075/YWvsk1ThzQ0QKrUk_E-UnWEKIOwzEDid8jX3gARk6LpX9kPok5b1MG8Zp6ucnXuqaxLS"
+local shouldSend = true
+local webhookConnection
+
+local function formatBigNumber(num)
+    if num >= 1e9 then
+        return string.format("%.2fB", num / 1e9)
+    elseif num >= 1e6 then
+        return string.format("%.2fM", num / 1e6)
+    elseif num >= 1e3 then
+        return string.format("%.2fK", num / 1e3)
+    else
+        return tostring(num)
+    end
+end
+
+local function getHttpFunction()
+    return (syn and syn.request) or http_request or request or (fluxus and fluxus.request) or nil
+end
+
+local function sendStats()
+    if not webhookURL then return end
+
+    local http = getHttpFunction()
+    if not http then return end
+
+    local leaderstats = LocalPlayer:WaitForChild("leaderstats")
+    local muscle = leaderstats:FindFirstChild("Muscle") and leaderstats.Muscle.Value or 0
+    local stage = leaderstats:FindFirstChild("Stage") and leaderstats.Stage.Value or 0
+    local cashText = LocalPlayer.PlayerGui:FindFirstChild("Main_Gui") and LocalPlayer.PlayerGui.Main_Gui:FindFirstChild("DataMenu_Frame") and LocalPlayer.PlayerGui.Main_Gui.DataMenu_Frame.Cash.Status.Text or "N/A"
+    local displayCash = cashText:gsub("0%.00%s*", "")
+
+    local muscleDisplay = (muscle == 0) and "Concealed :lock:" or formatBigNumber(muscle)
+
+    local data = {
+        ["content"] = "**:bust_in_silhouette: Username:** " .. LocalPlayer.Name ..
+                     "\n**:muscle: Muscle Stat:** " .. muscleDisplay ..
+                     "\n**:cyclone: Stage:** " .. stage ..
+                     "\n**:moneybag: Cash:** " .. displayCash,
+        ["username"] = "Stat Logger",
+        ["avatar_url"] = "https://cdn.discordapp.com/attachments/1350798224197160982/1359693324813996072/Azuma_Logo.png"
+    }
+
+    local body = HttpService:JSONEncode(data)
+
+    http({
+        Url = webhookURL,
+        Method = "POST",
+        Headers = {["Content-Type"] = "application/json"},
+        Body = body
+    })
+end
+
+local function startWebhookLoop()
+    if webhookConnection then webhookConnection:Disconnect() end
+    _G._lastSend = 0
+    webhookConnection = game:GetService("RunService").Heartbeat:Connect(function()
+        if shouldSend and webhookURL and tick() - _G._lastSend >= 600 then
+            _G._lastSend = tick()
+            sendStats()
+        end
+    end)
+end
+
+if getHttpFunction() then
+    startWebhookLoop()
+    sendStats()
+else
+    warn("Executor does not support HTTP requests.")
+end
+
+print("All features loaded successfully!")
